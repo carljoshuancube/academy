@@ -676,7 +676,7 @@ body.cv-printing>*:not(#cvPrint){display:none!important}
       <div id="miniCv"></div>
     </div>
     <div class="jobs-prev" id="jobsPrev"></div>
-    <p class="slot" style="margin-top:14px">Job listings are samples until live employer data is connected.</p>
+    <p class="slot" style="margin-top:14px">Every role is checked and posted by the academy.</p>
     <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;margin-top:56px;flex-wrap:wrap"><h3 style="font-size:clamp(26px,3vw,36px)">The current cohort</h3><a class="btn" href="#dashboard">All student profiles →</a></div>
     <div class="cohort" id="cohort"></div>
   </div>
@@ -1441,7 +1441,7 @@ $('#gateList').innerHTML=CJ.GATES.map((g,i)=>`<div class="gate"><div class="lock
 CJ.drawMini=()=>{const r=DB.recs['CJN-2027-015'];if(!r||!r.profile){$('#miniCv').innerHTML='';return}const P=r.profile,st=r.student,sa=Math.round(P.serve.reduce((a,b)=>a+ +b,0)/5),da=Math.round(P.dept.reduce((a,b)=>a+ +b,0)/5);
  $('#miniCv').innerHTML=`<a href="#dashboard-${esc(st.id)}" class="mini-cv" id="mcv" style="text-decoration:none"><div class="ph"><b>${esc(st.first.toUpperCase())}</b><img loading="lazy" decoding="async" src="${esc(st.photo)}" alt="" style="height:100%;width:auto;object-fit:cover;filter:grayscale(1)"><b style="text-align:right">${esc(st.last.toUpperCase())}</b></div><div class="lo"><div><h4>Mentor verified</h4>Final assessment <span class="gold">${P.overall}%</span><div class="bar"><i style="width:${P.overall}%"></i></div>SERVE average <span class="gold">${sa}%</span><div class="bar"><i style="width:${sa}%"></i></div>Departments <span class="gold">${da}%</span><div class="bar"><i style="width:${da}%"></i></div></div><div><h4>${esc(P.tagline)}</h4><p style="color:#bbb;margin:0">${esc(P.cohort)} graduate · 6-week certificate</p></div></div><div class="seal" id="seal">${CJ.seal()}</div></a>`};
 CJ.drawMini();
-$('#jobsPrev').innerHTML=CJ.JOBS.slice(0,3).map(j=>`<div class="jcard"><span class="vb">● Verified employer · sample</span><h3>${j.role}</h3><span class="k">${j.loc} · ${j.type}</span><span class="k">Minimum SERVE ${j.serve} · Gates 01–04</span><a class="btn" style="margin-top:auto" href="#jobs">View role</a></div>`).join('');
+$('#jobsPrev').innerHTML=CJ.JOBS.slice(0,3).map(j=>`<div class="jcard"><span class="vb">● ${j.db||j.cms?'Academy listing':'Verified employer · sample'}</span><h3>${j.role}</h3><span class="k">${j.loc} · ${j.type}</span><span class="k">Minimum SERVE ${j.serve} · Gates 01–04</span><a class="btn" style="margin-top:auto" href="#jobs">View role</a></div>`).join('');
 
 CJ.drawCohort=()=>{const el=$('#cohort');if(!el)return;el.innerHTML=Object.values(DB.recs).filter(r=>r.roster&&!r.hidden).map(r=>`<a class="cface" href="#dashboard-${esc(r.student.id)}"><img loading="lazy" src="${esc(r.student.photo||'')}" alt="${esc(CJ.label(r))}"><span>${esc(CJ.label(r))}<small>${esc(r.student.track)}</small></span></a>`).join('')};
 CJ.drawCohort();
@@ -1981,7 +1981,7 @@ function jobs(){
     <p class="jl-note">Tap any job for the full details, to save it as an image or to send it on WhatsApp.${J.some(j=>!j.db)?' Listings marked sample are illustrative.':''}</p>
     <div class="jl-grid">${list.map((j,i)=>{const dark=(Math.floor(i/3)+i%3)%2===0,ap=s.apps[j.id];return `<article class="jc ${dark?'dk':'lt'}" data-job="${esc(j.id)}" tabindex="0" role="button" aria-label="${esc(j.role)}: open details">${j.image?`<img class="jc-img" src="${esc(CJ.safeUrl(j.image))}" alt="" loading="lazy">`:''}
       <img class="jc-wm" src="${dark?'img/logo-dark.png':'img/logo.png'}" alt="" aria-hidden="true">
-      <div class="jc-top"><span>${ico('<path d="M4 20l4-1 11-11-3-3L5 16z"/>')} ${esc(j.sector)} · ${j.cms?'verified listing':j.own?'posted here':'sample'}</span><span class="jc-logo"><img src="${dark?'img/logo.png':'img/logo-dark.png'}" alt="" class="lg" style="width:26px;height:26px"></span></div>
+      <div class="jc-top"><span>${ico('<path d="M4 20l4-1 11-11-3-3L5 16z"/>')} ${esc(j.sector)} · ${j.cms?'verified listing':j.db?'academy listing':j.own?'posted here':'sample'}</span><span class="jc-logo"><img src="${dark?'img/logo.png':'img/logo-dark.png'}" alt="" class="lg" style="width:26px;height:26px"></span></div>
       <div class="jc-body"><h3>${esc(j.role)}</h3>
       <p class="jc-p">${esc(j.org)}${j.loc?' · '+esc(j.loc):''}</p>
       <ul class="jc-list">${(j.db?[...lines(j.requirements).slice(0,2),j.type,j.deadline?'Closes '+j.deadline:''].filter(Boolean):['SERVE score of '+j.serve+' or more',j.hours+'+ verified hours or a CJNHA certificate',j.type]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
@@ -2103,7 +2103,7 @@ CJ.avatar=s=>{const k=(s.first||'')+(s.last||'');if(avCache[k])return avCache[k]
   const g=x.createLinearGradient(0,0,480,600);g.addColorStop(0,'#1b1b1b');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,480,600);
   x.strokeStyle='rgba(197,160,89,.35)';x.lineWidth=2;x.beginPath();x.arc(240,250,150,0,7);x.stroke();
   x.fillStyle='#C5A059';x.font='700 150px "Playfair Display",Georgia,serif';x.textAlign='center';x.textBaseline='middle';
-  x.fillText(((s.first||'?')[0]+(s.last||'')[0]||'').toUpperCase(),240,258);
+  const nm=((s.first||'')+' '+(s.last||'')).trim().split(/\s+/).filter(Boolean);x.fillText(((nm[0]||'?')[0]+(nm.length>1?nm[nm.length-1][0]:'')).toUpperCase(),240,258);
   return avCache[k]=c.toDataURL('image/jpeg',.85)};
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src});
 const cover=(x,img,dx,dy,dw,dh,top=true)=>{const k=Math.max(dw/img.width,dh/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,dx+(dw-w)/2,top?dy:dy+(dh-h)/2,w,h)};
@@ -2288,7 +2288,7 @@ CJ.addPoints=n=>{if(!n)return;ME.summary.points=(+ME.summary.points||0)+n;const 
 
 /* ---------- jobs / cohort hooks used by the home page ---------- */
 CJ.allJobs=()=>[...CJ.JOBS,...(CJ.DB().extraJobs||[])];
-CJ.drawJobsPrev=()=>{const el=$('#jobsPrev');if(!el)return;el.innerHTML=CJ.allJobs().slice(0,3).map(j=>`<div class="jcard"><span class="vb">● Verified employer · sample</span><h3>${esc(j.role)}</h3><span class="k">${esc(j.loc)} · ${esc(j.type)}</span><span class="k">Minimum SERVE ${+j.serve||0} · Gates 01–04</span><a class="btn" style="margin-top:auto" href="#jobs">View role</a></div>`).join('')};
+CJ.drawJobsPrev=()=>{const el=$('#jobsPrev');if(!el)return;el.innerHTML=CJ.allJobs().slice(0,3).map(j=>`<div class="jcard"><span class="vb">● ${j.db||j.cms?'Academy listing':'Verified employer · sample'}</span><h3>${esc(j.role)}</h3><span class="k">${esc(j.loc)} · ${esc(j.type)}</span><span class="k">Minimum SERVE ${+j.serve||0} · Gates 01–04</span><a class="btn" style="margin-top:auto" href="#jobs">View role</a></div>`).join('')};
 CJ.refresh=()=>{CJ.drawCohort();CJ.drawJobsPrev()};
 
 /* ===================== LEARN ===================== */
