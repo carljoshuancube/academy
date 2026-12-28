@@ -2,7 +2,7 @@
 
 The CJNHA student platform: a login-only site where students register, get approved, learn from lessons with questionnaires, earn points and keep a verified profile with a personal QR code.
 
-**Live site:** https://carljoshuancube.github.io/academy/
+**Live site:** https://cjnha-academy.vercel.app (deployed by Vercel on every push to `main`). GitHub Pages also works if switched on in Settings › Pages.
 
 ## How it works
 
