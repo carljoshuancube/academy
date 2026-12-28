@@ -397,3 +397,16 @@ create policy jobs_sel on public.jobs for select to authenticated using ((status
 create policy jobs_adm on public.jobs for all to authenticated using (public.is_admin()) with check (public.is_admin());
 grant select, insert, update, delete on public.jobs to authenticated;
 -- log_event also accepts 'apply'
+
+-- CV builder: each student's CV answers live on their own row
+alter table public.students add column if not exists cv jsonb;
+create or replace function public.update_my_cv(data jsonb) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare sid text := public.my_student_id();
+begin
+  if sid is null then raise exception 'not a student'; end if;
+  if octet_length(data::text) > 450000 then raise exception 'CV too large'; end if;
+  update public.students set cv = data || jsonb_build_object('updated', now()) where id = sid;
+  return jsonb_build_object('ok', true);
+end $$;
+grant execute on function public.update_my_cv(jsonb) to authenticated;
