@@ -389,3 +389,11 @@ language sql stable security definer set search_path=public as $$
 
 grant execute on all functions in schema public to authenticated;
 revoke execute on function public.new_reg() from authenticated, public;
+
+-- Job board (Backstage → Jobs). Approved students read published jobs; only admins write.
+create table if not exists public.jobs(id text primary key default 'j'||substr(md5(random()::text),1,10), role text not null, org text default '', location text default '', sector text default 'Hotel', type text default 'Full-time', pay text default '', deadline text default '', apply_how text default '', summary text default '', duties text default '', requirements text default '', image text default '', serve int default 0, hours int default 0, status text not null default 'published' check (status in ('published','draft','closed')), source_text text default '', created_at timestamptz default now(), updated_at timestamptz default now());
+alter table public.jobs enable row level security;
+create policy jobs_sel on public.jobs for select to authenticated using ((status='published' and public.is_approved()) or public.is_admin());
+create policy jobs_adm on public.jobs for all to authenticated using (public.is_admin()) with check (public.is_admin());
+grant select, insert, update, delete on public.jobs to authenticated;
+-- log_event also accepts 'apply'

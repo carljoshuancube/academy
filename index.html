@@ -197,6 +197,16 @@ button,input,select,textarea{font:inherit;font-size:16px}
 </style>
 <style>
 body:not(.is-admin) .adm-only{display:none!important}
+.mbox.wide{width:min(760px,94vw);max-height:90vh;overflow:auto}
+.shr-pv{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0}.shr-pv img{width:100%;max-width:360px;aspect-ratio:4/5;border-radius:16px;background:#111;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.shr-b{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.jd-img{width:100%;max-height:280px;object-fit:cover;border-radius:16px;margin:8px 0 12px}.jd-meta{font-weight:600;color:#333}.jd-h{font:700 20px "Playfair Display",serif;margin:18px 0 6px}
+.jc{cursor:pointer}.jc:focus-visible{outline:3px solid #C5A059;outline-offset:3px}.jc-img{position:relative;width:calc(100% + 0px);height:150px;object-fit:cover;border-radius:14px;margin-bottom:12px;display:block}
+.adm-note{background:#1a1712;border:1px solid #C5A059;border-radius:12px;padding:10px 14px;color:#e6d3a8;font-size:14px}
+.jrev{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start;margin:14px 0}.jrev-t{background:#0d0d0d;border:1px solid #2a2a2a;border-radius:16px;padding:18px;font-size:15px;line-height:1.55;color:#ddd}.jrev-t h3{font:700 26px "Playfair Display",serif;margin:0 0 6px;color:#fff}.jrev-t .jd-meta{color:#C5A059}
+.jrev-i img{width:100%;border-radius:16px;aspect-ratio:4/5;background:#111}
+@media(max-width:760px){.jrev{grid-template-columns:1fr}}
+
 body.on-admin .fdock{display:none}
 .cms-load{margin-top:14px;font:500 13px Inter;letter-spacing:.04em;opacity:.75}
 /* Journal */
@@ -1842,8 +1852,8 @@ function jobs(){
   const F={q:'',sector:'',loc:'',type:''};
   const all=()=>CJ.allJobs();
   const uniq=a=>[...new Set(a)].filter(Boolean).sort();
-  const sectors=['Hotel','Lodge','Events','Private household'];
-  const secIco={Hotel:'<path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2"/>',Lodge:'<path d="M3 20l9-15 9 15zM9 20l3-5 3 5"/>',Events:'<path d="M8 3v3M16 3v3M4 8h16v12H4zM8 13h3"/>','Private household':'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>'};
+  const sectors=['Hotel','Lodge','Cruise ship','Events','Private household'];
+  const secIco={Hotel:'<path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2"/>',Lodge:'<path d="M3 20l9-15 9 15zM9 20l3-5 3 5"/>','Cruise ship':'<path d="M3 17l2 4h14l2-4zM5 17V11h14v6M8 11V7h8v4M12 3v4"/>',Events:'<path d="M8 3v3M16 3v3M4 8h16v12H4zM8 13h3"/>','Private household':'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>'};
   const ico=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const opts=(arr,cur,lbl)=>`<option value="">${lbl}</option>`+arr.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('');
   const match=j=>(!F.q||(j.role+' '+j.org+' '+j.loc).toLowerCase().includes(F.q.toLowerCase()))&&(!F.sector||j.sector===F.sector)&&(!F.loc||j.loc===F.loc)&&(!F.type||j.type===F.type);
@@ -1866,37 +1876,40 @@ function jobs(){
       <div class="jb-right" aria-hidden="true">
         <img src="vid/hero.jpg" alt="">
         <div class="jb-cards"><div class="jb-gc dim"><b>Audited</b><span>Supervisor-signed hours</span></div><div class="jb-gc"><em>Academy verified</em><span class="jb-dot">${ico('<path d="M5 12l5 5 9-10"/>')}</span><b>SERVE-scored</b><span>Setup, Empathy, Resilience, Value, Execution</span></div><div class="jb-gc dim"><b>Endorsed</b><span>Mentor testimonial</span></div></div>
-        <p class="jb-hire">Hiring? Reach certified graduates —<br><button id="post2">post a role on the board</button></p>
+        <p class="jb-hire">${CJ.isAdmin()?'Hiring? Reach certified graduates —<br><button id="post2">post a job on the board</button>':'Verified roles for CJNHA students and graduates'}</p>
       </div>
     </div>
     <div class="jb-strip">
       ${feat?`<button class="jb-feat" data-open="${esc(feat.id)}"><img src="vid/table.jpg" alt=""><span><small>${ico('<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/>')} ${esc(feat.loc)}</small><b>${esc(feat.role)}</b><small>${esc(feat.type)} · SERVE ≥ ${feat.serve}</small><span class="jb-price">${esc(feat.pay.split('/')[0].trim())} <i>Apply</i></span></span></button>`:''}
-      <div class="jb-secs">${sectors.map(x=>`<button data-sec="${x}" class="${F.sector===x?'on':''}" aria-pressed="${F.sector===x}">${ico(secIco[x])}<b>${{Hotel:'Hotels',Lodge:'Lodges',Events:'Events','Private household':'Private homes'}[x]}</b><span>${J.filter(j=>j.sector===x).length}</span></button>`).join('')}</div>
+      <div class="jb-secs">${sectors.map(x=>`<button data-sec="${x}" class="${F.sector===x?'on':''}" aria-pressed="${F.sector===x}">${ico(secIco[x])}<b>${{Hotel:'Hotels',Lodge:'Lodges','Cruise ship':'Cruise ships',Events:'Events','Private household':'Private homes'}[x]}</b><span>${J.filter(j=>j.sector===x).length}</span></button>`).join('')}</div>
     </div>
   </div></section>
   <section class="jl">
-    <div class="jl-head"><div><p class="apx-k">Open roles</p><h2>${list.length} ${list.length===1?'role':'roles'}${F.q||F.sector||F.loc||F.type?(list.length===1?' matches':' match')+' your search':' on the board'}</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap">${F.q||F.sector||F.loc||F.type?'<button class="pill light" id="clr">Clear filters</button>':''}<button class="pill dark" id="post">Post a role</button></div></div>
-    <p class="jl-note">Viewing as ${esc(CJ.label(s))} · ${c.ready?'Referral-Ready — you can apply':`${c.g.filter(Boolean).length} of 4 gates open — applying unlocks at Referral-Ready`}. Listings marked sample are illustrative.</p>
-    <div class="jl-grid">${list.map((j,i)=>{const dark=(Math.floor(i/3)+i%3)%2===0,ap=s.apps[j.id];return `<article class="jc ${dark?'dk':'lt'}">
+    <div class="jl-head"><div><p class="apx-k">Open roles</p><h2>${list.length} ${list.length===1?'role':'roles'}${F.q||F.sector||F.loc||F.type?(list.length===1?' matches':' match')+' your search':' on the board'}</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap">${F.q||F.sector||F.loc||F.type?'<button class="pill light" id="clr">Clear filters</button>':''}${CJ.isAdmin()?'<button class="pill dark" id="post">Post a job</button>':''}</div></div>
+    <p class="jl-note">Tap any job for the full details, to save it as an image or to send it on WhatsApp.${J.some(j=>!j.db)?' Listings marked sample are illustrative.':''}</p>
+    <div class="jl-grid">${list.map((j,i)=>{const dark=(Math.floor(i/3)+i%3)%2===0,ap=s.apps[j.id];return `<article class="jc ${dark?'dk':'lt'}" data-job="${esc(j.id)}" tabindex="0" role="button" aria-label="${esc(j.role)}: open details">${j.image?`<img class="jc-img" src="${esc(CJ.safeUrl(j.image))}" alt="" loading="lazy">`:''}
       <img class="jc-wm" src="${dark?'img/logo-dark.png':'img/logo.png'}" alt="" aria-hidden="true">
       <div class="jc-top"><span>${ico('<path d="M4 20l4-1 11-11-3-3L5 16z"/>')} ${esc(j.sector)} · ${j.cms?'verified listing':j.own?'posted here':'sample'}</span><span class="jc-logo"><img src="${dark?'img/logo.png':'img/logo-dark.png'}" alt="" class="lg" style="width:26px;height:26px"></span></div>
       <div class="jc-body"><h3>${esc(j.role)}</h3>
-      <p class="jc-p">${esc(j.org)} is hiring in ${esc(j.loc)}.</p>
-      <ul class="jc-list"><li>SERVE score of ${j.serve} or more</li><li>${j.hours}+ verified hours or a CJNHA certificate</li><li>${esc(j.type)}</li></ul>
+      <p class="jc-p">${esc(j.org)}${j.loc?' · '+esc(j.loc):''}</p>
+      <ul class="jc-list">${(j.db?[...lines(j.requirements).slice(0,2),j.type,j.deadline?'Closes '+j.deadline:''].filter(Boolean):['SERVE score of '+j.serve+' or more',j.hours+'+ verified hours or a CJNHA certificate',j.type]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
       <div class="jc-pay">${esc(j.pay)}</div></div>
-      <button class="jc-btn" data-apply="${esc(j.id)}" ${ap?'disabled':''}><span>${ap?'Applied '+fmtDate(ap):c.ready?'Apply with dossier':'View requirements'}</span><i>${ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</i></button>
+      <button class="jc-btn" data-apply="${esc(j.id)}" ${ap?'disabled':''}><span>${ap?'Applied '+fmtDate(ap):j.db?'View & apply':c.ready?'Apply with dossier':'View requirements'}</span><i>${ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</i></button>
     </article>`}).join('')||`<div class="jl-empty"><h3>No roles match yet.</h3><p>Try another sector or location, or clear the filters.</p></div>`}</div>
   </section>`;
   const read=()=>{F.q=$('#fq').value.trim();F.sector=$('#fs').value;F.loc=$('#fl').value;F.type=$('#ft').value};
   $('#jbs').onsubmit=e=>{e.preventDefault();read();draw();document.querySelector('.jl')?.scrollIntoView({behavior:'smooth'});CJ.say(all().filter(match).length+' roles found')};
   app.querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{F.type=F.type===b.dataset.qt?'':b.dataset.qt;draw()});
   app.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{F.sector=F.sector===b.dataset.sec?'':b.dataset.sec;draw()});
-  app.querySelectorAll('[data-apply]').forEach(b=>b.onclick=()=>apply(all().find(j=>j.id===b.dataset.apply)));
-  app.querySelector('[data-open]')?.addEventListener('click',e=>apply(all().find(j=>j.id===e.currentTarget.dataset.open)));
+  const open=id=>{const j=all().find(x=>x.id===id);if(j)CJ.openJob(j,apply)};
+  app.querySelectorAll('[data-apply]').forEach(b=>b.onclick=e=>{e.stopPropagation();const j=all().find(x=>x.id===b.dataset.apply);j.db?CJ.openJob(j,apply):apply(j)});
+  app.querySelectorAll('[data-job]').forEach(c=>{c.onclick=()=>open(c.dataset.job);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(c.dataset.job)}}});
+  app.querySelector('[data-open]')?.addEventListener('click',e=>open(e.currentTarget.dataset.open));
   $('#clr')&&($('#clr').onclick=()=>{F.q=F.sector=F.loc=F.type='';draw()});
-  $('#post').onclick=postRole;$('#post2').onclick=postRole};
+  $('#post')&&($('#post').onclick=()=>CJ.adminGo('jobs','new'));$('#post2')&&($('#post2').onclick=()=>CJ.adminGo('jobs','new'))};
 
-  const apply=j=>{const c=CJ.calc();const miss=c.cert?[]:CJ.GATES.map((g,i)=>c.g[i]?null:`Gate 0${i+1} · ${g.t}`).filter(Boolean);if(c.serveAvg<j.serve)miss.push(`SERVE average ${c.serveAvg} is below this role's minimum of ${j.serve}`);if(!c.cert&&c.hours<j.hours)miss.push(`${c.hours} verified hours; this role needs ${j.hours}`);
+  const apply=j=>{if(j.db){s.apps[j.id]=CJ.today();CJ.save();rpc('log_event',{k:'apply',pg:j.role.slice(0,70)}).catch(()=>{});$('#modal').hidden=true;modal(`<span class="eye">Application</span><h2>${esc(j.role)}</h2><p>Noted on your profile. Now apply to ${esc(j.org||'the employer')} directly:</p><p><b>${esc(j.apply_how||'See the job details for how to apply.')}</b></p><button class="btn" data-close>Done</button>`);draw();return}
+    const c=CJ.calc();const miss=c.cert?[]:CJ.GATES.map((g,i)=>c.g[i]?null:`Gate 0${i+1} · ${g.t}`).filter(Boolean);if(c.serveAvg<j.serve)miss.push(`SERVE average ${c.serveAvg} is below this role's minimum of ${j.serve}`);if(!c.cert&&c.hours<j.hours)miss.push(`${c.hours} verified hours; this role needs ${j.hours}`);
     if(miss.length){modal(`<span class="eye">Application locked</span><h2>${esc(j.role)}</h2><p>Direct application opens once every requirement is met:</p>${j.desc?`<p style="color:#555">${esc(j.desc)}</p>`:''}${miss.map(m=>`<div class="miss">${esc(m)}</div>`).join('')}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn solid" style="background:#000;color:#fff" href="#dashboard" data-close>Go to my dashboard</a><button class="btn" data-close>Close</button></div>`);return}
     modal(`<span class="eye">Apply with CJNHA dossier</span><h2>${esc(j.role)}</h2>${j.desc?`<p>${esc(j.desc)}</p>`:''}<p>${esc(j.org)} will receive your verified dossier link, SERVE radar and supervisor-audited hours.</p><div class="field"><label for="cvn">Covering note (optional)</label><textarea id="cvn"></textarea></div><button class="btn solid" style="background:#000;color:#fff" id="sa">Send application</button>`);
     $('#sa').onclick=()=>{s.apps[j.id]=CJ.today();CJ.save();$('#modal').hidden=true;toast('Application recorded');draw()}};
@@ -1966,11 +1979,12 @@ async function loadMe(){
   ME.student=(rows||[])[0]||null;ME.admin=!!admin;
 }
 async function loadAll(){
-  const [cats,arts,prog,ros,sum,set]=await Promise.all([
+  const [cats,arts,prog,ros,sum,set,jobsR]=await Promise.all([
     api('/categories?select=*&order=sort,name'),
     api('/articles?select=id,title,category_id,kind,image,media_url,media_link,excerpt,body,author,published,minutes,status,updated_at&order=published.desc,created_at.desc'),
     api('/progress?select=*'+(ME.admin?'&user_id=eq.'+encodeURIComponent(ME.user.id):'')),
-    rpc('roster'),rpc('my_summary'),api('/settings?select=*')]);
+    rpc('roster'),rpc('my_summary'),api('/settings?select=*'),api('/jobs?select=*&order=created_at.desc').catch(()=>[])]);
+  DATA.jobs=jobsR||[];
   DATA.categories=cats||[];DATA.articles=arts||[];DATA.progress={};(prog||[]).forEach(p=>DATA.progress[p.article_id]=p);
   DATA.roster=ros||[];ME.summary=sum||{};(set||[]).forEach(s=>DATA.settings[s.key]=s.value);
   applyRoster();
@@ -2223,13 +2237,14 @@ async function lesson(id){
   const cat=(DATA.categories.find(c=>c.id===a.category_id)||{}).name;const img=safeUrl(a.image);const P=PT();
   const media=a.kind!=='article'?(ytId(a.media_url||a.media_link)?`<div class="ar-media yt"><div id="ytp"></div></div>`:safeUrl(a.media_url)?(a.kind==='video'?`<video class="ar-media" id="mp" controls playsinline preload="metadata" src="${esc(safeUrl(a.media_url))}" ${img?`poster="${esc(img)}"`:''}></video>`:`<div class="ar-audio">${img?`<img src="${esc(img)}" alt="">`:''}<audio id="mp" controls preload="metadata" src="${esc(safeUrl(a.media_url))}"></audio></div>`):a.media_link?`<a class="gbtn solid big" href="${esc(a.media_link)}" target="_blank" rel="noopener">Open the ${a.kind} ↗</a>`:''):'';
   app.innerHTML=`<article class="ar"><header class="ar-hero ${img&&a.kind==='article'?'':'noimg'}">${img&&a.kind==='article'?`<img src="${esc(img)}" alt="">`:''}<div class="sl-grad" aria-hidden="true"></div>
-    <div class="ar-top"><a href="#learn" class="ar-back">← All lessons</a>${ME.admin?`<button class="gbtn" id="edArt">Edit in Backstage</button>`:''}</div>
+    <div class="ar-top"><a href="#learn" class="ar-back">← All lessons</a><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="gbtn" id="shArt">Save image / WhatsApp</button>${ME.admin?`<button class="gbtn" id="edArt">Edit in Backstage</button>`:''}</span></div>
     <div class="ar-title"><span class="jr-cat">${kico(a.kind)} ${KIND[a.kind]?.[0]||'Read'} · ${esc(cat||'Lesson')}${a.status==='draft'?' · draft':''}</span><h1>${esc(a.title)}</h1><p>${pubDate(a.published)}${a.author?' · '+esc(a.author):''}${a.minutes?' · '+a.minutes+' min':''}</p></div></header>
     <div class="ar-body">${media}${a.excerpt?`<p class="ar-lede">${esc(a.excerpt)}</p>`:''}${richText(a.body)}
      <div id="endMark" class="ar-end">${a.kind==='article'?`<span class="chip gold">+${P.read||0} points for reading to here</span>`:`<span class="chip gold">+${P[a.kind]||0} points when you have played 90%</span>`}<span id="progMsg" role="status"></span></div>
      <section class="quiz" id="quiz" aria-labelledby="qh"><h2 id="qh">Questionnaire</h2><p class="gmuted" id="qsub">Loading questions…</p><div id="qbody"></div></section>
     </div></article>`;
   $('#edArt')&&($('#edArt').onclick=()=>CJ.adminGo('lessons',a.id));
+  $('#shArt').onclick=()=>CJ.shareArticle(a);
   rpc('log_event',{k:'open',aid:a.id,pg:'lesson'}).catch(()=>{});
   const prog=DATA.progress[a.id]||(DATA.progress[a.id]={article_id:a.id,read_done:false,media_pct:0,quiz_best:null,quiz_total:null,quiz_attempts:0});
   const t0=Date.now();
@@ -2266,6 +2281,126 @@ async function lesson(id){
       catch(er){$('#qerr').textContent=er.message;$('#qgo').disabled=false;$('#qgo').textContent='Submit answers'}}};
   drawQ(null);
 }
+
+/* ===================== JOBS: parser, share cards, detail sheet ===================== */
+const SITE='https://cjnha-academy.vercel.app/';
+// Map a database job to the shape the job board uses
+const mapJob=j=>({id:j.id,db:true,role:j.role,org:j.org||'',loc:j.location||'',sector:j.sector||'Hotel',type:j.type||'Full-time',pay:j.pay||'',deadline:j.deadline||'',apply_how:j.apply_how||'',summary:j.summary||'',duties:j.duties||'',requirements:j.requirements||'',image:j.image||'',serve:+j.serve||0,hours:+j.hours||0,status:j.status,created_at:j.created_at});
+CJ.allJobs=()=>{const real=(DATA.jobs||[]).filter(j=>j.status==='published').map(mapJob);return real.length?[...real,...(CJ.DB().extraJobs||[])]:[...CJ.JOBS,...(CJ.DB().extraJobs||[])]};
+const lines=t=>String(t||'').split('\n').map(x=>x.replace(/^\s*(?:[-•*▪●◦·–]|\d+[.)])\s*/,'').trim()).filter(Boolean);
+
+/* ---- turn a pasted job advert into fields ---- */
+const PLACES=['Victoria Falls','Harare','Bulawayo','Mutare','Gweru','Kwekwe','Kadoma','Masvingo','Chinhoyi','Marondera','Kariba','Hwange','Nyanga','Chiredzi','Beitbridge','Bindura','Kasane','Livingstone','Lusaka','Gaborone','Maun','Johannesburg','Cape Town','Durban','Windhoek','Nairobi','Dubai','London'];
+CJ.parseJob=raw=>{
+  const t=String(raw||'').replace(/\r/g,'').replace(/[ \t]+/g,' ').trim();const L=t.split('\n').map(x=>x.trim());
+  const f={role:'',org:'',location:'',sector:'Hotel',type:'Full-time',pay:'',deadline:'',apply_how:'',summary:'',duties:'',requirements:'',serve:0,hours:0};
+  const lab=(re)=>{for(const l of L){const m=l.match(new RegExp('^\\s*(?:'+re+')\\s*[:\\-–]\\s*(.+)$','i'));if(m)return m[1].trim()}return ''};
+  f.role=lab('job title|position|post|role|vacancy|job|opening');
+  f.org=lab('company|employer|organi[sz]ation|establishment|property|hotel|lodge|client');
+  f.location=lab('location|based in|place of work|duty station|station|city|town');
+  f.pay=lab('salary|pay|remuneration|wage|compensation|package|rate');
+  f.deadline=lab('deadline|closing date|apply by|applications close|closing');
+  const ty=lab('job type|type|employment type|contract|employment');
+  // sections: responsibilities / requirements / how to apply
+  const sect=(heads)=>{const out=[];let on=false;for(const l of L){const h=l.replace(/[:\-–]\s*$/,'').trim().toLowerCase();
+      if(heads.some(x=>h===x||h.startsWith(x+' ')||h.startsWith(x+':'))&&l.length<60){on=true;const rest=l.split(/[:]/).slice(1).join(':').trim();if(rest)out.push(rest);continue}
+      if(on){if(!l){if(out.length)on=false;continue}if(/^[A-Z][A-Za-z &/]{2,40}:?$/.test(l)&&!/^[-•*]/.test(l)&&out.length){on=false;continue}out.push(l)}}
+    return out};
+  const duties=sect(['responsibilities','key responsibilities','duties','duties and responsibilities','main duties','the role','what you will do','job description','key duties','tasks']);
+  const reqs=sect(['requirements','qualifications','minimum requirements','requirements and qualifications','skills','experience','what we are looking for','the ideal candidate','candidate profile','attributes','key skills']);
+  const how=sect(['how to apply','to apply','application','applications','apply','send your cv']);
+  f.duties=lines(duties.join('\n')).join('\n');f.requirements=lines(reqs.join('\n')).join('\n');
+  // contacts
+  const emails=[...new Set(t.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g)||[])],phones=[...new Set((t.match(/(?:\+?\d[\d\s-]{7,}\d)/g)||[]).map(p=>p.trim()).filter(p=>p.replace(/\D/g,'').length>=9))],urls=[...new Set(t.match(/https?:\/\/\S+/g)||[])];
+  f.apply_how=how.join(' ').trim()||[emails.length?'Email your CV to '+emails.join(' or '):'',phones.length?'WhatsApp / call '+phones.join(' or '):'',urls.length?'Apply at '+urls[0]:''].filter(Boolean).join('. ');
+  if(!f.apply_how){const m=t.match(/[^.\n]*(?:send|submit|email|whatsapp|apply)[^.\n]*(?:cv|resume|application)[^.\n]*[.\n]?/i);if(m)f.apply_how=m[0].trim()}
+  // role: labelled, else "hiring a X" / "vacancy: X" / first short line
+  if(!f.role){const m=t.match(/(?:hiring|looking for|seeking|recruiting|requires?|wanted|vacancy for|position of)\s+(?:an?\s+|the\s+|experienced\s+|qualified\s+)*([A-Z][\w &/'-]{2,40}?)(?=[.,\n!]|\s+(?:to|for|in|at|who|with)\b)/i);
+    if(m)f.role=m[1].trim();else{const first=L.find(l=>l&&l.length<60&&!/^(we|our|are|join|about|location|salary)/i.test(l)&&!/@/.test(l));if(first)f.role=first.replace(/^(?:job\s*)?(?:vacancy|opening|now hiring|we'?re hiring|hiring)[:!\-–\s]*/i,'').trim()}}
+  f.role=f.role.replace(/[.!:]+$/,'').replace(/\b(wanted|needed|required)\b/i,'').trim();
+  if(f.role===f.role.toUpperCase())f.role=f.role.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+  // organisation
+  if(!f.org){const m=t.match(/(?:^|[ \t(])([A-Z][a-z][\w&'.-]*(?:[ \t]+[A-Z][\w&'.-]*){0,4}[ \t]+(?:Hotel|Lodge|Lodges|Resort|Safaris?|Camp|Restaurant|Group|Hospitality|Guest[ \t]?House|Spa|Events|Catering|Suites|Boutique Hotel|Inn|Cruises?|Cruise Line|Journeys))\b/m);
+    if(m)f.org=m[1].trim();else{const m2=t.match(/\b(?:at|join|with)[ \t]+([A-Z][\w&'.-]*(?:[ \t]+[A-Z][\w&'.-]*){0,3})/);if(m2&&!PLACES.includes(m2[1]))f.org=m2[1].trim()}}
+  // location
+  if(!f.location){const p=PLACES.find(x=>new RegExp('\\b'+x+'\\b','i').test(t));if(p)f.location=p}
+  // sector
+  const low=t.toLowerCase();
+  f.sector=/\bcruise|ship|vessel|onboard|at sea\b/.test(low)?'Cruise ship':/\blodge|safari|camp\b/.test(low)?'Lodge':/\bevent|wedding|function|conference|catering\b/.test(low)?'Events':/\bhousehold|private (home|residence|estate|family)|housekeeper for a family|nanny|domestic\b/.test(low)?'Private household':'Hotel';
+  // type
+  const tt=(ty+' '+low);
+  f.type=/live[- ]?in/.test(tt)?'Live-in':/part[- ]?time/.test(tt)?'Part-time':/seasonal/.test(tt)?'Seasonal':/contract|fixed[- ]term|temporary|temp\b|\d+\s*months?/.test(tt)?(()=>{const m=tt.match(/(\d+)\s*months?/);return m?`Contract · ${m[1]} months`:'Contract'})():/intern|attachment/.test(tt)?'Internship':'Full-time';
+  // pay
+  if(!f.pay){const m=t.match(/(?:US\$|USD|\$|ZWG|ZiG|R|BWP|P)\s?\d[\d,.]*(?:\s?(?:-|–|to)\s?(?:US\$|USD|\$)?\s?\d[\d,.]*)?(?:\s*(?:per|\/|a)\s*(?:month|week|day|hour|annum|year|shift))?/i);if(m)f.pay=m[0].trim();else if(/negotiable|market related|competitive/i.test(t))f.pay=(t.match(/negotiable|market related|competitive(?: salary)?/i)||[''])[0]}
+  // deadline
+  if(!f.deadline){const m=t.match(/(?:\b\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?(?:\s+\d{4})?|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})/i);
+    if(m&&/deadline|clos|by|before|until/i.test(t.slice(Math.max(0,t.indexOf(m[0])-40),t.indexOf(m[0]))))f.deadline=m[0]}
+  // summary: first paragraph that isn't a heading, label or list
+  const paras=t.split(/\n\s*\n/).map(p=>p.trim()).filter(p=>p.length>60&&!/^[-•*]/.test(p)&&!/^(responsibilities|requirements|qualifications|duties|how to apply)/i.test(p));
+  f.summary=(paras[0]||t.slice(0,400)).replace(/\n/g,' ').slice(0,600);
+  if(!f.requirements){const r=L.filter(l=>/^[-•*]/.test(l)&&/(experience|certificate|diploma|degree|must|ability|knowledge|years|skills|licen[cs]e)/i.test(l));f.requirements=lines(r.join('\n')).join('\n')}
+  if(!f.duties){const d=L.filter(l=>/^[-•*]/.test(l)&&!f.requirements.includes(l.replace(/^[-•*]\s*/,'')));f.duties=lines(d.join('\n')).join('\n')}
+  const yrs=t.match(/(\d+)\+?\s*years?/i);
+  return f};
+
+/* ---- canvas helpers ---- */
+const wrap=(x,text,maxW)=>{const out=[];for(const para of String(text||'').split('\n')){let line='';for(const w of para.split(' ')){const tryL=line?line+' '+w:w;if(x.measureText(tryL).width>maxW&&line){out.push(line);line=w}else line=tryL}if(line)out.push(line)}return out};
+const drawLines=(x,arr,X,Y,lh,max)=>{arr.slice(0,max).forEach((l,i)=>x.fillText(i===max-1&&arr.length>max?l.replace(/\s*\S*$/,'…'):l,X,Y+i*lh));return Y+Math.min(arr.length,max)*lh};
+async function cardBase(img,h1){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  x.fillStyle='#000';x.fillRect(0,0,1080,1350);
+  try{const im=await loadImg(img);x.save();x.beginPath();x.rect(0,0,1080,h1);x.clip();cover(x,im,0,0,1080,h1,false);x.restore()}catch(e){x.fillStyle='#161616';x.fillRect(0,0,1080,h1)}
+  const g=x.createLinearGradient(0,h1-260,0,h1);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,h1-260,1080,260);
+  const tg=x.createLinearGradient(0,0,0,170);tg.addColorStop(0,'rgba(0,0,0,.7)');tg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=tg;x.fillRect(0,0,1080,170);
+  try{const lg=await loadImg('img/logo.png');x.drawImage(lg,56,44,92,92)}catch(e){}
+  x.textAlign='left';x.fillStyle='#fff';x.font='700 30px "Playfair Display",Georgia,serif';x.fillText('CJNHA',166,86);
+  x.fillStyle='#C5A059';x.font='600 18px Inter,Arial';x.fillText('CARL JOSHUA NCUBE HOSPITALITY ACADEMY',166,118);
+  return {c,x}}
+const foot=(x,txt)=>{x.fillStyle='#C5A059';x.fillRect(56,1262,968,2);x.fillStyle='#bdbdbd';x.font='500 22px Inter,Arial';x.textAlign='left';x.fillText(txt,56,1306);x.textAlign='right';x.fillStyle='#fff';x.font='600 22px Inter,Arial';x.fillText('cjnha-academy.vercel.app',1024,1306);x.textAlign='left'};
+CJ.jobImage=async j=>{const {c,x}=await cardBase(safeUrl(j.image)||'vid/table.jpg',470);
+  x.fillStyle='#C5A059';x.font='700 26px Inter,Arial';x.fillText('NOW HIRING · '+String(j.sector||'').toUpperCase(),56,520);
+  x.fillStyle='#fff';x.font='800 66px Inter,Arial';let y=drawLines(x,wrap(x,j.role,968),56,596,72,2);
+  x.fillStyle='#d6d6d6';x.font='500 32px Inter,Arial';y=drawLines(x,wrap(x,[j.org,j.loc].filter(Boolean).join(' · '),968),56,y+6,42,2);
+  // chips
+  let cx=56;y+=20;x.font='600 24px Inter,Arial';
+  for(const t of [j.type,j.pay,j.deadline?'Closes '+j.deadline:''].filter(Boolean)){const w=x.measureText(t).width+40;if(cx+w>1024){cx=56;y+=62}x.strokeStyle='#C5A059';x.lineWidth=2;x.beginPath();x.roundRect(cx,y,w,50,25);x.stroke();x.fillStyle='#fff';x.fillText(t,cx+20,y+34);cx+=w+12}
+  y+=96;const req=lines(j.requirements).slice(0,4),dut=lines(j.duties).slice(0,4);const list=req.length?req:dut;
+  if(list.length){x.fillStyle='#C5A059';x.font='700 22px Inter,Arial';x.fillText(req.length?'REQUIREMENTS':'THE ROLE',56,y);y+=42;x.font='400 28px Inter,Arial';x.fillStyle='#e6e6e6';
+    for(const r of list){if(y>1130)break;x.fillStyle='#C5A059';x.fillText('•',56,y);x.fillStyle='#e6e6e6';y=drawLines(x,wrap(x,r,930),90,y,38,2)+8}}
+  else if(j.summary){x.fillStyle='#e6e6e6';x.font='400 28px Inter,Arial';y=drawLines(x,wrap(x,j.summary,968),56,y,40,5)}
+  if(j.apply_how){x.fillStyle='#fff';x.font='600 26px Inter,Arial';drawLines(x,wrap(x,'How to apply: '+j.apply_how,968),56,Math.max(y+16,1150),36,2)}
+  foot(x,'Jobs for CJNHA graduates');return c.toDataURL('image/jpeg',.9)};
+CJ.articleImage=async a=>{const cat=(DATA.categories.find(c=>c.id===a.category_id)||{}).name||'Lesson';
+  const {c,x}=await cardBase(safeUrl(a.image)||'vid/hero.jpg',640);
+  x.fillStyle='#C5A059';x.font='700 26px Inter,Arial';x.fillText(((KIND[a.kind]?.[0]||'Read')+' · '+cat).toUpperCase(),56,700);
+  x.fillStyle='#fff';x.font='700 70px "Playfair Display",Georgia,serif';let y=drawLines(x,wrap(x,a.title,968),56,790,80,3);
+  if(a.excerpt){x.fillStyle='#d6d6d6';x.font='400 32px Inter,Arial';y=drawLines(x,wrap(x,a.excerpt,968),56,y+20,46,4)}
+  x.fillStyle='#fff';x.font='600 26px Inter,Arial';x.fillText([a.author,a.minutes?a.minutes+' min':''].filter(Boolean).join(' · '),56,Math.min(y+50,1220));
+  foot(x,'Learn on the CJNHA academy');return c.toDataURL('image/jpeg',.9)};
+const jobText=j=>[`*Now hiring: ${j.role}*`,[j.org,j.loc].filter(Boolean).join(' · '),[j.type,j.pay].filter(Boolean).join(' · '),j.deadline?'Closing date: '+j.deadline:'',j.summary?'\n'+j.summary:'',lines(j.duties).length?'\n*The role*\n'+lines(j.duties).map(x=>'• '+x).join('\n'):'',lines(j.requirements).length?'\n*Requirements*\n'+lines(j.requirements).map(x=>'• '+x).join('\n'):'',j.apply_how?'\n*How to apply*\n'+j.apply_how:'','\nShared by the Carl Joshua Ncube Hospitality Academy\n'+SITE].filter(Boolean).join('\n');
+const artText=a=>[`*${a.title}*`,a.excerpt||'',`\nA ${({article:'lesson to read',video:'video lesson',audio:'audio lesson'})[a.kind]||'lesson'} on the Carl Joshua Ncube Hospitality Academy. Sign in to read it and take the questionnaire:`,SITE+'#lesson-'+a.id].filter(Boolean).join('\n');
+const dataToFile=(url,name)=>{const [h,b]=url.split(',');const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],name,{type:'image/jpeg'})};
+// Share sheet used by jobs and articles: preview, save image, share image (phones), WhatsApp text
+CJ.shareSheet=async({title,kicker,make,text,file,extra=''})=>{
+  modal(`<span class="eye">${esc(kicker)}</span><h2>${esc(title)}</h2>${extra}<div class="shr-pv"><img id="shrImg" alt="Branded image to share"><p class="gmuted" id="shrMsg" role="status">Making the image…</p></div>
+   <div class="shr-b"><a class="btn solid" style="background:#000;color:#fff" id="shrDl" download="${esc(file)}">Save as image</a><button class="btn" id="shrSh" hidden>Share image</button><a class="btn" id="shrWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Send on WhatsApp</a><button class="btn" id="shrCp">Copy text</button></div>`);
+  $('#modal .mbox').classList.add('wide');
+  $('#shrCp').onclick=()=>copy(text);
+  const url=await make();if(!$('#shrImg'))return;$('#shrImg').src=url;$('#shrDl').href=url;$('#shrMsg').textContent='Save the image, then attach it to your WhatsApp message or status.';
+  try{const f=dataToFile(url,file);if(navigator.canShare&&navigator.canShare({files:[f]})){$('#shrSh').hidden=false;$('#shrSh').onclick=()=>navigator.share({files:[f],text}).catch(()=>{})}}catch(e){}
+};
+CJ.shareArticle=a=>CJ.shareSheet({title:a.title,kicker:'Share this lesson',make:()=>CJ.articleImage(a),text:artText(a),file:'CJNHA-'+a.title.replace(/[^\w]+/g,'-').slice(0,40)+'.jpg'});
+// Full job details, opened when a card is pressed
+CJ.openJob=(j,onApply)=>{
+  const img=safeUrl(j.image),d=lines(j.duties),r=lines(j.requirements);const phone=(String(j.apply_how).match(/(?:\+?\d[\d\s-]{7,}\d)/)||[''])[0];
+  const extra=`${img?`<img class="jd-img" src="${esc(img)}" alt="">`:''}<p class="jd-meta">${[j.org,j.loc,j.type,j.pay].filter(Boolean).map(esc).join(' · ')}${j.deadline?` · <b>Closes ${esc(j.deadline)}</b>`:''}</p>
+   ${j.summary?`<p>${esc(j.summary)}</p>`:''}${d.length?`<h3 class="jd-h">The role</h3><ul>${d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${r.length?`<h3 class="jd-h">Requirements</h3><ul>${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+   ${j.serve||j.hours?`<p class="gmuted">Academy requirement: ${j.serve?'SERVE score '+j.serve+'+':''}${j.serve&&j.hours?' · ':''}${j.hours?j.hours+'+ verified hours or a CJNHA certificate':''}</p>`:''}
+   ${j.apply_how?`<h3 class="jd-h">How to apply</h3><p>${esc(j.apply_how)}</p>`:''}
+   <div class="shr-b" style="margin-bottom:6px">${onApply?`<button class="btn solid" style="background:#C5A059;color:#000;border-color:#C5A059" id="jdAp">${j.db?'Record my application':'View requirements'}</button>`:''}${phone?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${phone.replace(/\D/g,'').replace(/^0/,'263')}?text=${encodeURIComponent('Hello, I am applying for the '+j.role+' position. I am a Carl Joshua Ncube Hospitality Academy student.')}">WhatsApp the employer</a>`:''}</div>
+   <h3 class="jd-h">Share this job</h3>`;
+  CJ.shareSheet({title:j.role,kicker:j.db?'Verified listing':'Sample listing',make:()=>CJ.jobImage(j),text:jobText(j),file:'CJNHA-job-'+j.role.replace(/[^\w]+/g,'-').slice(0,40)+'.jpg',extra});
+  $('#jdAp')&&($('#jdAp').onclick=()=>onApply(j));
+};
 
 /* ===================== LEADERBOARD ===================== */
 async function ranks(){
@@ -2313,7 +2448,7 @@ function admin(){
   let tab='approvals',sel=null,dirty=false,q='';
   try{const s=JSON.parse(sessionStorage.getItem('cjnha.adminSel')||'null');if(s){tab=s.tab==='students'?'students':s.tab||tab;sel=s.id||null;sessionStorage.removeItem('cjnha.adminSel')}}catch(e){}
   let STU=[],STATS=null;
-  const TABS=[['approvals','Approvals'],['students','Students & CVs'],['lessons','Lessons & quizzes'],['categories','Categories'],['analytics','Analytics'],['points','Points']];
+  const TABS=[['approvals','Approvals'],['students','Students & CVs'],['lessons','Lessons & quizzes'],['jobs','Jobs'],['categories','Categories'],['analytics','Analytics'],['points','Points']];
   const loadStu=async()=>{STU=await api('/students?select=*&order=created_at.desc')||[]};
   const shell=async()=>{app.innerHTML=`<div class="adm-wrap"><header class="adm-top"><div style="display:flex;align-items:center;gap:12px"><img src="img/logo.png" alt="" style="width:36px;height:36px"><div><b>CJNHA Backstage</b><div class="adm-st ok">Connected · changes publish live</div></div></div><div style="display:flex;gap:8px"><button class="gbtn" id="aRf">Refresh</button><button class="gbtn" id="lo">Sign out</button></div></header>
     <nav class="adm-tabs" role="tablist">${TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}" class="${k===tab?'on':''}">${n}${k==='approvals'?` <span class="badge" id="pendB"></span>`:''}</button>`).join('')}</nav><div id="abody"></div></div>`;
@@ -2321,7 +2456,7 @@ function admin(){
     app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const go=()=>{tab=b.dataset.tab;sel=null;q='';dirty=false;shell()};dirty?confirmDiscard(go):go()});
     await reload();draw()};
   const reload=async()=>{try{await Promise.all([loadStu(),loadAll()])}catch(e){toast(e.message)}const n=STU.filter(s=>s.status==='pending').length;const b=$('#pendB');if(b)b.textContent=n?n:''};
-  const draw=()=>({approvals:drawApprovals,students:drawSplit,lessons:drawSplit,categories:drawCats,analytics:drawAnalytics,points:drawPoints})[tab]();
+  const draw=()=>({approvals:drawApprovals,students:drawSplit,lessons:drawSplit,jobs:drawSplit,categories:drawCats,analytics:drawAnalytics,points:drawPoints})[tab]();
   const confirmDiscard=fn=>{modal(`<h2>Discard changes?</h2><p>You have unsaved edits in this form.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid" style="background:#000;color:#fff" id="dY">Discard</button><button class="btn" data-close>Keep editing</button></div>`);$('#dY').onclick=()=>{$('#modal').hidden=true;dirty=false;fn()}};
   const confirmDel=(what,fn)=>{modal(`<h2>Delete ${esc(what)}?</h2><p>This removes it for everyone and can’t be undone.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid" style="background:#000;color:#fff" id="dY">Delete</button><button class="btn" data-close>Cancel</button></div>`);$('#dY').onclick=()=>{$('#modal').hidden=true;fn()}};
   const waLink=(phone,text)=>{const n=String(phone||'').replace(/[^\d]/g,'').replace(/^0/,'263');return n?`https://wa.me/${n}?text=${encodeURIComponent(text)}`:''};
@@ -2345,7 +2480,7 @@ function admin(){
   function drawSplit(){$('#abody').innerHTML=`<div class="adm-body"><aside class="adm-list"><div class="adm-lh"><input id="aq" type="search" placeholder="Search" aria-label="Search this list" value="${esc(q)}"><button class="gbtn solid" id="anew">New</button></div><div id="alist"></div></aside><section class="adm-ed" id="aed"></section></div>`;
     $('#aq').oninput=e=>{q=e.target.value.toLowerCase();drawList()};
     $('#anew').onclick=()=>{const go=()=>{sel='new';dirty=false;drawList();drawEd()};dirty?confirmDiscard(go):go()};drawList();drawEd()}
-  const items=()=>tab==='students'?STU.map(s=>({id:s.id,t:s.first+' '+s.last,s:s.status+' · '+s.id+(s.cohort?' · '+s.cohort:''),img:s.photo||CJ.avatar(s)}))
+  const items=()=>tab==='jobs'?(DATA.jobs||[]).map(j=>({id:j.id,t:j.role,s:(j.status!=='published'?j.status[0].toUpperCase()+j.status.slice(1)+' · ':'')+[j.org,j.location].filter(Boolean).join(' · '),img:safeUrl(j.image)})):tab==='students'?STU.map(s=>({id:s.id,t:s.first+' '+s.last,s:s.status+' · '+s.id+(s.cohort?' · '+s.cohort:''),img:s.photo||CJ.avatar(s)}))
     :DATA.articles.map(a=>({id:a.id,t:a.title,s:(a.status==='draft'?'Draft · ':'')+(KIND[a.kind]?.[0]||'Read')+' · '+pubDate(a.published),img:safeUrl(a.image)}));
   const drawList=()=>{const L=items().filter(x=>!q||(x.t+' '+x.s).toLowerCase().includes(q));
     $('#alist').innerHTML=L.map(x=>`<button class="adm-it ${sel===x.id?'on':''}" data-id="${esc(x.id)}"><span class="adm-th">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}</span><span><b>${esc(x.t)}</b><em>${esc(x.s)}</em></span></button>`).join('')||'<p class="adm-none">Nothing here yet. Press New.</p>';
@@ -2361,7 +2496,8 @@ function admin(){
     $('#'+id+'Clr').onclick=()=>{state[key]='';$('#'+id+'Pv').innerHTML='<em>No image</em>';dirty=true}};
   const saveBar=del=>`<div class="adm-save"><button class="gbtn solid" id="sv">Save &amp; publish</button>${del?`<button type="button" class="gbtn danger" id="dl">${del}</button>`:''}<span class="adm-msg" id="smsg" role="status"></span></div>`;
   const doSave=async(fn,ok)=>{const b=$('#sv');b.disabled=true;$('#smsg').textContent='Saving…';try{await fn();dirty=false;$('#smsg').textContent=ok;toast(ok)}catch(e){$('#smsg').textContent=e.message}b.disabled=false};
-  const drawEd=()=>{const ed=$('#aed');if(!sel){ed.innerHTML=`<div class="adm-empty"><h2>${tab==='students'?'Choose a student':'Choose a lesson'}</h2><p>Pick one from the list, or press New.</p></div>`;return}
+  const drawEd=()=>{const ed=$('#aed');if(!sel){ed.innerHTML=`<div class="adm-empty"><h2>${tab==='students'?'Choose a student':tab==='jobs'?'Jobs':'Choose a lesson'}</h2><p>${tab==='jobs'?'Press New and paste a job advert: it is organised into the job format for you to check, add an image and approve.':'Pick one from the list, or press New.'}</p></div>`;return}
+    if(tab==='jobs')return edJob(ed);
     (tab==='students'?edStudent:edLesson)(ed);ed.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{dirty=true}))};
 
   function edStudent(ed){
@@ -2443,6 +2579,60 @@ function admin(){
       if(isNew)sel=a.id;await reload();drawList()},isNew?'Lesson published.':'Lesson saved.')};
     $('#dl')&&($('#dl').onclick=()=>confirmDel('this lesson',async()=>{try{await api('/articles?id=eq.'+encodeURIComponent(a.id),{method:'DELETE'});sel=null;toast('Lesson deleted');await reload();drawList();drawEd()}catch(e){toast(e.message)}}));
   }
+  // ---- jobs: paste an advert, organise it, add an image, review, approve ----
+  function edJob(ed){
+    const isNew=sel==='new';const j0=isNew?null:(DATA.jobs||[]).find(x=>x.id===sel);if(!isNew&&!j0){sel=null;return drawEd()}
+    const J=j0?{...j0}:{role:'',org:'',location:'',sector:'Hotel',type:'Full-time',pay:'',deadline:'',apply_how:'',summary:'',duties:'',requirements:'',image:'',serve:0,hours:0,status:'published',source_text:''};
+    const state={image:J.image||''};let step=isNew?'paste':'form';
+    const SECT=['Hotel','Lodge','Cruise ship','Events','Private household'],TYPES=['Full-time','Part-time','Live-in','Contract','Seasonal','Internship'];
+    const render=()=>{
+      if(step==='paste'){ed.innerHTML=`<div class="adm-form"><div class="adm-fh"><h2>New job</h2></div>
+        <fieldset><legend>1 · Paste the job advert</legend><p class="gmuted" style="margin-top:0">Paste the whole advert as you received it: from WhatsApp, an email or a website. The academy sorts it into the job format, and you check every field before anything is posted.</p>
+        <label class="adm-f w"><span>Job advert</span><textarea id="jpaste" rows="14" placeholder="e.g. VACANCY: Head Waiter at Ilala Lodge, Victoria Falls. Full-time. Requirements: 3 years fine dining experience… Send CV to …">${esc(J.source_text||'')}</textarea></label>
+        <div class="adm-save static"><button class="gbtn solid" id="jorg">Organise it</button><button class="gbtn" id="jman">Fill in by hand instead</button><span class="adm-msg" id="jmsg" role="status"></span></div></fieldset></div>`;
+        $('#jpaste').focus();$('#jpaste').addEventListener('input',()=>{dirty=true});
+        $('#jorg').onclick=()=>{const raw=$('#jpaste').value.trim();if(raw.length<20){$('#jmsg').textContent='Paste the full advert first.';return}
+          Object.assign(J,CJ.parseJob(raw),{source_text:raw});step='form';dirty=true;render();toast('Organised. Check each field, then add an image.')};
+        $('#jman').onclick=()=>{step='form';render()};return}
+      if(step==='form'){const F2=(l,id,v,o)=>F(l,id,v,o);
+        ed.innerHTML=`<form id="ef" class="adm-form"><div class="adm-fh"><h2>${isNew?'New job':esc(J.role||'Job')}</h2>${isNew?`<button type="button" class="gbtn" id="jback">← Paste again</button>`:''}</div>
+         ${isNew?`<p class="adm-note">Organised from your advert. Fields it couldn't find are left blank; check them all.</p>`:''}
+         <fieldset><legend>${isNew?'2 · ':''}Check the details</legend><div class="adm-g">
+          ${F2('Job title','j_role',J.role,{wide:1})}${F2('Employer','j_org',J.org)}${F2('Location','j_loc',J.location)}
+          ${F2('Sector','j_sec',J.sector,{type:'select',opts:SECT.map(x=>[x,x])})}${F2('Job type','j_type',J.type,{type:'select',opts:[...new Set([J.type,...TYPES])].filter(Boolean).map(x=>[x,x])})}
+          ${F2('Pay','j_pay',J.pay,{ph:'e.g. USD 450 per month'})}${F2('Closing date','j_dead',J.deadline,{ph:'e.g. 15 January 2027'})}
+          ${F2('Minimum SERVE score (0 for none)','j_serve',J.serve,{type:'number',min:0,max:100})}${F2('Verified hours needed (0 for none)','j_hours',J.hours,{type:'number',min:0,max:500})}
+          ${F2('Summary','j_sum',J.summary,{type:'area',wide:1,rows:3})}
+          ${F2('Responsibilities','j_duties',J.duties,{type:'area',wide:1,rows:5,help:'One per line'})}
+          ${F2('Requirements','j_reqs',J.requirements,{type:'area',wide:1,rows:5,help:'One per line'})}
+          ${F2('How to apply','j_how',J.apply_how,{type:'area',wide:1,rows:2,help:'Email, WhatsApp number or link'})}
+         </div></fieldset>
+         <fieldset><legend>${isNew?'3 · ':''}Job image</legend>${imgField('Image for the job card and share image',safeUrl(state.image),'ji')}</fieldset>
+         ${isNew?'':`<fieldset><legend>Status</legend><div class="adm-g">${F2('Status','j_status',J.status,{type:'select',opts:[['published','Published'],['draft','Draft (hidden)'],['closed','Closed (hidden)']]})}</div></fieldset>`}
+         <div class="adm-save"><button class="gbtn solid" id="jrev">Review before posting</button>${isNew?'':`<button type="button" class="gbtn danger" id="dl">Delete job</button>`}<span class="adm-msg" id="smsg" role="status"></span></div></form>`;
+        bindImg('ji',state,'image');ed.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{dirty=true}));
+        $('#jback')&&($('#jback').onclick=()=>{read();step='paste';render()});
+        $('#ef').onsubmit=e=>{e.preventDefault();read();if(!J.role.trim()){$('#smsg').textContent='Add the job title.';$('#j_role').focus();return}
+          if(!state.image){$('#smsg').textContent='Add an image for the job first.';$('#jiFile').closest('label').focus();return}step='review';render()};
+        $('#dl')&&($('#dl').onclick=()=>confirmDel('this job',async()=>{try{await api('/jobs?id=eq.'+encodeURIComponent(J.id),{method:'DELETE'});sel=null;dirty=false;toast('Job deleted');await reload();drawList();drawEd()}catch(e){toast(e.message)}}));return}
+      // review
+      const jj=mapJob({...J,image:state.image});
+      ed.innerHTML=`<div class="adm-form"><div class="adm-fh"><h2>${isNew?'4 · ':''}Review and approve</h2></div>
+        <p class="gmuted">This is how the job appears to students and in the share image. Approve to post it to the job board.</p>
+        <div class="jrev"><div class="jrev-t"><h3>${esc(jj.role)}</h3><p class="jd-meta">${[jj.org,jj.loc,jj.sector,jj.type,jj.pay].filter(Boolean).map(esc).join(' · ')}${jj.deadline?' · Closes '+esc(jj.deadline):''}</p>
+          ${jj.summary?`<p>${esc(jj.summary)}</p>`:''}${lines(jj.duties).length?`<b>The role</b><ul>${lines(jj.duties).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${lines(jj.requirements).length?`<b>Requirements</b><ul>${lines(jj.requirements).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${jj.apply_how?`<b>How to apply</b><p>${esc(jj.apply_how)}</p>`:''}</div>
+         <div class="jrev-i"><img id="jrImg" alt="Share image preview"></div></div>
+        <div class="adm-save"><button class="gbtn solid" id="jok">${isNew||J.status!=='published'?'Approve & post':'Approve & save'}</button><button class="gbtn" id="jedit">Back to edit</button>${isNew?`<button class="gbtn" id="jdraft">Save as draft</button>`:''}<span class="adm-msg" id="smsg" role="status"></span></div></div>`;
+      CJ.jobImage(jj).then(u=>{if($('#jrImg'))$('#jrImg').src=u});
+      $('#jedit').onclick=()=>{step='form';render()};
+      const save=async st=>{const row={role:J.role.trim(),org:J.org,location:J.location,sector:J.sector,type:J.type,pay:J.pay,deadline:J.deadline,apply_how:J.apply_how,summary:J.summary,duties:J.duties,requirements:J.requirements,image:state.image,serve:+J.serve||0,hours:+J.hours||0,status:st,source_text:J.source_text||'',updated_at:new Date().toISOString()};
+        $('#smsg').textContent='Saving…';try{if(isNew){row.id='j'+Date.now().toString(36);await api('/jobs',{method:'POST',headers:{Prefer:'return=minimal'},body:row});sel=row.id}else await api('/jobs?id=eq.'+encodeURIComponent(J.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:row});
+          dirty=false;toast(st==='published'?'Job posted to the board':'Saved as draft');await reload();drawList();drawEd()}catch(e){$('#smsg').textContent=e.message}};
+      $('#jok').onclick=()=>save(isNew?'published':(J.status==='draft'?'published':J.status));$('#jdraft')&&($('#jdraft').onclick=()=>save('draft'));
+    };
+    const read=()=>{if(!$('#j_role'))return;Object.assign(J,{role:V('j_role'),org:V('j_org'),location:V('j_loc'),sector:V('j_sec'),type:V('j_type'),pay:V('j_pay'),deadline:V('j_dead'),serve:N('j_serve'),hours:N('j_hours',0,500),summary:$('#j_sum').value.trim(),duties:$('#j_duties').value.trim(),requirements:$('#j_reqs').value.trim(),apply_how:$('#j_how').value.trim()});if($('#j_status'))J.status=V('j_status')};
+    render();
+  }
   // ---- categories ----
   function drawCats(){$('#abody').innerHTML=`<div class="adm-ed"><div class="adm-fh"><h2>Lesson categories</h2></div>
     <form class="adm-cat" id="cf"><label class="sr" for="cn">New category name</label><input id="cn" placeholder="New category name" required><button class="gbtn solid">Add</button></form>
@@ -2461,7 +2651,7 @@ function admin(){
       <svg viewBox="0 0 ${W*20} 160" class="an-ch" role="img" aria-label="Active students and lesson activity per day">${S.daily.map((d,i)=>`<g><title>${d.d}: ${d.users} students, ${d.reads} lesson actions</title><rect x="${i*20+3}" y="${150-d.reads/mx*140}" width="7" height="${d.reads/mx*140}" fill="#5b5b5b"/><rect x="${i*20+10}" y="${150-d.users/mx*140}" width="7" height="${d.users/mx*140}" fill="#C5A059"/></g>`).join('')}<line x1="0" y1="150.5" x2="${W*20}" y2="150.5" stroke="#333"/></svg>
       <p class="an-lg"><i style="background:#C5A059"></i>Students active <i style="background:#5b5b5b"></i>Lesson actions (opened, finished, quizzes) · ${S.daily[0]?.d||''} to ${S.daily[W-1]?.d||''}</p></div>
      <div class="an-2"><div class="adm-ed"><h2 class="an-h">What students are reading</h2><table class="an-t"><thead><tr><th>Lesson</th><th>Readers</th><th>Finished</th><th>Avg quiz</th></tr></thead><tbody>${S.top.map(t=>`<tr><td>${kico(t.kind)} ${esc(t.title)}</td><td>${t.readers}</td><td>${t.completed}</td><td>${t.avgscore!=null?t.avgscore+'%':'–'}</td></tr>`).join('')}</tbody></table></div>
-      <div class="adm-ed"><h2 class="an-h">Live activity</h2><ul class="an-feed">${S.recent.map(r=>`<li><b>${esc(r.name||'Admin')}</b> ${({login:'signed in',open:'opened',read:'finished reading',media:'finished',quiz:`scored ${r.meta?.score}/${r.meta?.total} on`,page:'viewed',register:'registered',bonus:`was awarded ${r.meta?.pts} points`,view:'viewed'})[r.kind]||r.kind} ${r.title?`<em>${esc(r.title)}</em>`:r.kind==='page'?esc(r.page||''):''}<time>${ago(r.at)}</time></li>`).join('')||'<li>No activity yet.</li>'}</ul></div></div>
+      <div class="adm-ed"><h2 class="an-h">Live activity</h2><ul class="an-feed">${S.recent.map(r=>`<li><b>${esc(r.name||'Admin')}</b> ${({login:'signed in',open:'opened',read:'finished reading',media:'finished',quiz:`scored ${r.meta?.score}/${r.meta?.total} on`,page:'viewed',register:'registered',bonus:`was awarded ${r.meta?.pts} points`,view:'viewed',apply:'applied for'})[r.kind]||r.kind} ${r.title?`<em>${esc(r.title)}</em>`:r.kind==='page'||r.kind==='apply'?`<em>${esc(r.page||'')}</em>`:''}<time>${ago(r.at)}</time></li>`).join('')||'<li>No activity yet.</li>'}</ul></div></div>
      <div class="adm-ed"><h2 class="an-h">Students</h2><div style="overflow-x:auto"><table class="an-t"><thead><tr><th>Student</th><th>Status</th><th>Last seen</th><th>Sign-ins</th><th>Opened</th><th>Finished</th><th>Points</th><th>Reading now</th></tr></thead><tbody>${S.people.map(p=>`<tr><td><b>${esc(p.name)}</b><br><code>${esc(p.id)}</code></td><td>${esc(p.status)}</td><td>${ago(p.last_seen)}</td><td>${p.logins}</td><td>${p.opened}</td><td>${p.finished}</td><td>${p.pts}</td><td>${esc(p.reading||'–')}</td></tr>`).join('')}</tbody></table></div></div>`;
     $('#abody').querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{sessionStorage.setItem('cjnha.days',b.dataset.days);drawAnalytics()});
   }
