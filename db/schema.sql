@@ -410,3 +410,10 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 grant execute on function public.update_my_cv(jsonb) to authenticated;
+
+-- Signed-out visitors may only run the registration-number lookup (and the helpers the row rules use)
+revoke execute on function public.update_my_cv(jsonb) from public, anonymous;
+revoke execute on function public.admin_new_reg, public.admin_points, public.admin_questions,
+  public.admin_save_questions, public.admin_stats, public.set_status, public.leaderboard,
+  public.log_event, public.mark_progress, public.my_summary, public.roster, public.submit_quiz,
+  public.update_my_profile, public.register_student, public.pt from public, anonymous;
