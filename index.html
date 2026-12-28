@@ -305,6 +305,7 @@ body.on-admin .fdock{display:none}
 <style>
 /* ---------- CV builder shell ---------- */
 #app.cvb-app{background:#f3f3f1;color:#111;min-height:100vh}
+#cvPrevBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);padding:9px 14px;border-radius:16px;background:#111;color:#fff;font:500 13px Inter,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}#cvPrevBar b{color:#d4a64a}@media(max-width:700px){#cvPrevBar{bottom:10px;padding:7px 10px;gap:8px;font-size:12px}#cvPrevBar span{display:none}#cvPrevBar select{max-width:150px}}#cvPrevBar select{font:inherit;padding:5px 8px;border-radius:8px;border:0;max-width:200px}
 .cvb-app .btn.solid{background:#000;color:#fff;border-color:#000}.cvb-app .btn{color:#111}.cvb-app .btn.solid{color:#fff}
 .cb-wrap{max-width:1360px;margin:0 auto;padding:88px 20px 80px}
 .cb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}.cb-head h1{font:700 clamp(30px,4vw,44px) "Playfair Display",serif;margin:4px 0 0}
@@ -398,6 +399,7 @@ body.cv-printing>*:not(#cvPrint){display:none!important}
     <a href="#dashboard" data-r="portal">Students</a>
     <a href="#ranks" data-r="ranks">Ranks</a>
     <a href="#jobs" data-r="jobs">Jobs</a>
+    <a href="#cvb" data-r="cvb">CV</a>
     <a href="#admin" data-r="admin" class="adm-only">Backstage</a>
   </nav>
   <div id="meChip"></div>
@@ -428,12 +430,13 @@ body.cv-printing>*:not(#cvPrint){display:none!important}
   <button class="fl" id="fdLogo" aria-label="Replay the feature tour"><img src="img/logo.png" alt=""><span class="tip">Tour</span></button>
   <a href="#ranks" data-r="ranks" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="tip">Ranks</span></a>
   <a href="#jobs" data-r="jobs" aria-label="Jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></svg><span class="tip">Jobs</span></a>
+  <a href="#cvb" data-r="cvb" aria-label="CV builder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><circle cx="10.5" cy="11" r="1.8"/><path d="M8 16c.4-1.6 1.4-2.4 2.5-2.4s2.1.8 2.5 2.4M14.5 12h2M14.5 15h2"/></svg><span class="tip">CV builder</span></a>
   <a href="#me" data-r="me" aria-label="My profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span class="tip">Me</span></a>
 </nav>
 <script>
 {
  const d=document.getElementById('fdock');
- const map={dashboard:'portal',students:'portal',library:'portal',practicals:'portal',cv:'portal',supervise:'portal',lesson:'learn',cvb:'me'};
+ const map={dashboard:'portal',students:'portal',library:'portal',practicals:'portal',cv:'portal',supervise:'portal',lesson:'learn',cvb:'cvb'};
  const sync=()=>{const r=(location.hash.slice(1).split('-')[0])||'home';const k=map[r]||r;d.querySelectorAll('[data-r]').forEach(a=>{const on=a.dataset.r===k;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})};
  addEventListener('hashchange',sync);sync();
  document.getElementById('fdLogo').onclick=()=>window.CJ&&CJ.tour&&CJ.tour();
@@ -2541,9 +2544,14 @@ function seedCV(s){const P=s.profile||{};const ex=lines(s.exp);
 
 let libP=null;const loadLibs=()=>libP||(libP=Promise.all(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'].map(src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{libP=null;rej(new Error('lib'))};document.head.append(s)}))));
 function cvb(){
-  if(!ME.student){app.className='cmsx light';app.innerHTML=`<div class="vhead"><h1>CV builder</h1><p>The CV builder is for students. Sign in with a student account to use it.</p></div>`;return}
+  let s=ME.student,PREV=false;
+  if(!s){if(CJ.isAdmin()&&DATA.roster.length){PREV=true;const pid=sessionStorage.getItem('cjnha.cvprev');s=Object.assign({},DATA.roster.find(x=>x.id===pid)||DATA.roster[0]);s.cv=null;
+      let bar=document.getElementById('cvPrevBar');if(!bar){bar=document.createElement('div');bar.id='cvPrevBar';document.body.appendChild(bar)}
+      bar.innerHTML=`<b>Admin preview</b><span>Showing the builder as a student sees it. Nothing is saved.</span><select aria-label="Preview as student">${DATA.roster.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?'selected':''}>${esc(((x.first||'')+' '+(x.last||'')).trim()||x.id)}</option>`).join('')}</select>`;
+      bar.querySelector('select').onchange=e=>{sessionStorage.setItem('cjnha.cvprev',e.target.value);cvb()}}
+    else{app.className='cmsx light';app.innerHTML=`<div class="vhead"><h1>CV builder</h1><p>The CV builder is for students. Sign in with a student account to use it.</p></div>`;return}}
   app.className='cvb-app';
-  const s=ME.student;let cv=Object.assign(seedCV(s),s.cv&&Object.keys(s.cv).length?s.cv:{});cv.reg=s.id;let step=+(sessionStorage.getItem('cjnha.cvstep')||0);let saved=JSON.stringify(cv);
+  const saveCV=d=>PREV?Promise.resolve():rpc('update_my_cv',{data:d});let cv=Object.assign(seedCV(s),s.cv&&Object.keys(s.cv).length?s.cv:{});cv.reg=s.id;let step=+(sessionStorage.getItem('cjnha.cvstep')||0);let saved=JSON.stringify(cv);
   const STEPS=['You','Your story','Experience','Education','Skills','Design & download'];
   const fld=(label,key,o={})=>{const v=o.val!==undefined?o.val:cv[key];const max=o.max||CVLIM[key]||80;return o.area?`<label class="cb-f ${o.w?'w':''}"><span>${label}</span>${o.help?`<small>${o.help}</small>`:''}<textarea data-k="${key}" maxlength="${max}" rows="${o.rows||3}" placeholder="${esc(o.ph||'')}">${esc(v||'')}</textarea><em class="cb-c">${String(v||'').length}/${max}</em></label>`
     :`<label class="cb-f ${o.w?'w':''}"><span>${label}</span>${o.help?`<small>${o.help}</small>`:''}<input data-k="${key}" maxlength="${max}" value="${esc(v||'')}" placeholder="${esc(o.ph||'')}" ${o.type?`type="${o.type}"`:''}></label>`};
@@ -2581,14 +2589,14 @@ function cvb(){
     let sc=1;pg.style.setProperty('--fs',1);while(pg.scrollHeight>pg.clientHeight+1&&sc>0.86){sc-=0.02;pg.style.setProperty('--fs',sc.toFixed(2))}
     fit=pg.scrollHeight<=pg.clientHeight+1;const w=$('#cbWarn');w.hidden=fit;
     w.textContent=fit?'':`This is longer than one page in the ${CVT.find(t=>t[0]===cv.tpl)[1]} design. Shorten some points, choose a lower level of detail, or try another design.`;
-    ['cbPdf','cbJpg'].forEach(id=>{const b=$('#'+id);if(b)b.disabled=!fit});const sv=$('#cbSave');if(sv)sv.textContent=JSON.stringify(cv)===saved?'Saved to your profile':'Save to my profile';
+    ['cbPdf','cbJpg'].forEach(id=>{const b=$('#'+id);if(b)b.disabled=!fit});const sv=$('#cbSave');if(sv)sv.textContent=PREV?'Save (preview only)':JSON.stringify(cv)===saved?'Saved to your profile':'Save to my profile';
     const sh=$('#cbScale');if(sh){const k=Math.min(1,sh.clientWidth/794);$('#cbPage').parentElement.style.transform=`scale(${k})`;sh.style.height=(1123*k)+'px'}};
   const draw=()=>{sessionStorage.setItem('cjnha.cvstep',step);
     app.innerHTML=`<div class="cb-wrap"><header class="cb-head"><div><span class="eye">CV builder</span><h1>Build your CV</h1></div><nav class="cb-steps" aria-label="Steps">${STEPS.map((t,i)=>`<button data-step="${i}" class="${i===step?'on':i<step?'done':''}" aria-current="${i===step?'step':'false'}"><i>${i+1}</i><span>${t}</span></button>`).join('')}</nav></header>
      <div class="cb-main"><section class="cb-form">${stepHTML()}<div class="cb-nav">${step?`<button class="btn" id="cbBack">Back</button>`:'<span></span>'}${step<STEPS.length-1?`<button class="btn solid" id="cbNext">Next: ${STEPS[step+1]}</button>`:''}</div></section>
      <aside class="cb-prev"><div class="cb-prevh"><b>Live preview</b><span class="gmuted">${LEVELS[cv.level].label} · one A4 page</span></div><p class="cb-warn" id="cbWarn" role="alert" hidden></p><div id="cbScale" class="cb-scale"><div class="cb-pagewrap"><div id="cbPage"></div></div></div></aside></div></div>`;
     bind();preview()};
-  const autosave=()=>{clearTimeout(autosave.t);autosave.t=setTimeout(async()=>{if(JSON.stringify(cv)===saved)return;try{await rpc('update_my_cv',{data:cv});saved=JSON.stringify(cv);s.cv=JSON.parse(saved);preview()}catch(e){}},2500)};
+  const autosave=()=>{clearTimeout(autosave.t);autosave.t=setTimeout(async()=>{if(JSON.stringify(cv)===saved)return;try{await saveCV(cv);saved=JSON.stringify(cv);s.cv=JSON.parse(saved);preview()}catch(e){}},2500)};
   const bind=()=>{
     app.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{set(el.dataset.k,el.value);const c=el.parentElement.querySelector('.cb-c');if(c)c.textContent=el.value.length+'/'+el.maxLength;preview();autosave()}));
     app.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{step=+b.dataset.step;draw();scrollTo(0,0)});
@@ -2603,11 +2611,11 @@ function cvb(){
     app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{cv.level=b.dataset.lv;draw();autosave()});
     $('#cbPh')&&($('#cbPh').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{cv.photo=await CJ.photoFromFile(f);draw();autosave()}catch(er){toast('That photo could not be read')}});
     $('#cbPP')&&($('#cbPP').onclick=()=>{cv.photo=s.photo;draw();autosave()});$('#cbNP')&&($('#cbNP').onclick=()=>{cv.photo='';draw();autosave()});
-    $('#cbSave')&&($('#cbSave').onclick=async()=>{$('#cbMsg').textContent='Saving…';try{await rpc('update_my_cv',{data:cv});saved=JSON.stringify(cv);s.cv=JSON.parse(saved);$('#cbMsg').textContent='Saved to your profile. Come back any time to edit it or make another version.';preview()}catch(e){$('#cbMsg').textContent=e.message}});
+    $('#cbSave')&&($('#cbSave').onclick=async()=>{$('#cbMsg').textContent='Saving…';try{await saveCV(cv);saved=JSON.stringify(cv);s.cv=JSON.parse(saved);$('#cbMsg').textContent=PREV?'Preview only: nothing was saved. Students save to their own profile here.':'Saved to your profile. Come back any time to edit it or make another version.';preview()}catch(e){$('#cbMsg').textContent=e.message}});
     const fname=()=>'CV-'+String(cv.name||'student').replace(/[^\w]+/g,'-')+'-'+cv.tpl;
     const render=async()=>{await loadLibs();const pg=$('#cbPage').firstElementChild;const wrap=pg.parentElement.parentElement;const t=wrap.style.transform;wrap.style.transform='none';
       try{await document.fonts?.ready;return await html2canvas(pg,{scale:2,useCORS:true,backgroundColor:'#ffffff',width:794,height:1123,windowWidth:1200})}finally{wrap.style.transform=t}};
-    const done=()=>{rpc('log_event',{k:'page',pg:'cv download'}).catch(()=>{});rpc('update_my_cv',{data:cv}).then(()=>{saved=JSON.stringify(cv)}).catch(()=>{})};
+    const done=()=>{rpc('log_event',{k:'page',pg:'cv download'}).catch(()=>{});saveCV(cv).then(()=>{saved=JSON.stringify(cv)}).catch(()=>{})};
     $('#cbJpg')&&($('#cbJpg').onclick=async()=>{$('#cbMsg').textContent='Making your JPG…';try{const c=await render();const a=document.createElement('a');a.href=c.toDataURL('image/jpeg',.92);a.download=fname()+'.jpg';a.click();$('#cbMsg').textContent='JPG downloaded.';done()}catch(e){$('#cbMsg').textContent='The image tool could not load. Check your connection, or use Download PDF.'}});
     $('#cbPdf')&&($('#cbPdf').onclick=async()=>{$('#cbMsg').textContent='Making your PDF…';try{const c=await render();const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);pdf.save(fname()+'.pdf');$('#cbMsg').textContent='PDF downloaded.';done()}
       catch(e){$('#cbMsg').textContent='Opening your print screen: choose "Save as PDF".';document.body.classList.add('cv-printing');const pc=document.createElement('div');pc.id='cvPrint';pc.innerHTML=cvHTML(cv);document.body.append(pc);setTimeout(()=>{print();pc.remove();document.body.classList.remove('cv-printing')},300);done()}});
@@ -2883,9 +2891,9 @@ function route(){
   cleanups.forEach(f=>f());cleanups=[];$('#modal').hidden=true;
   const h=decodeURIComponent(location.hash.slice(1));
   const [r,...rest]=h.split('-');const arg=rest.join('-');
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===({dashboard:'portal',students:'portal',library:'portal',practicals:'portal',cv:'portal',lesson:'learn',me:'me',cvb:'me'}[r]||r||'home')));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===({dashboard:'portal',students:'portal',library:'portal',practicals:'portal',cv:'portal',lesson:'learn',me:'me',cvb:'cvb'}[r]||r||'home')));
   const views={apply:gatekeeper,dashboard:()=>{if(arg)CJ.use(arg);dashboard()},library:()=>arg?library(arg):libraryIndex(),practicals,cv:()=>cv(arg),verify:()=>{location.replace('#dashboard-'+(arg||''))},jobs,supervise:()=>supervise(arg),students:()=>{location.replace('#dashboard')},learn:()=>learn(arg),lesson:()=>lesson(arg),ranks,me,admin,cvb,articles:()=>location.replace('#learn'),tutorials:()=>location.replace('#learn'),apply:gatekeeper};
-  document.body.classList.toggle('is-admin',CJ.isAdmin());document.body.classList.toggle('on-admin',r==='admin'||r==='cvb');
+  document.body.classList.toggle('is-admin',CJ.isAdmin());document.body.classList.toggle('on-admin',r==='admin'||r==='cvb');if(r!=='cvb'){const b=document.getElementById('cvPrevBar');b&&b.remove()}
   if(!views[r]){home.hidden=false;app.hidden=true;app.innerHTML='';$('#prog').style.display='';CJ.drawCohort();if(!h||h==='home')scrollTo(0,0);CJ.onScroll();return}
   home.hidden=true;app.hidden=false;$('#prog').style.display='none';scrollTo(0,0);views[r]();app.setAttribute('tabindex','-1');if(route.n++)app.focus({preventScroll:true});
 }
